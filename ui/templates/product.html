@@ -1,0 +1,8 @@
+{{define "content"}}{{$p := .D.Product}}
+<div class="page-head"><h1>{{$p.Label}}{{if not $p.Active}} {{badge "muted" "Inactive"}}{{end}}</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/products/{{$p.ID}}/spec">Add a specification version</a><a class="button ghost" href="/products/{{$p.ID}}/edit">Edit</a>{{end}}{{if can $ "operator"}}<a class="button ghost" href="/lots/new?product={{$p.ID}}">Register a lot</a>{{end}}</div></div>
+<section class="card"><dl class="facts"><dt>Identity</dt><dd>{{$p.Identity}}</dd><dt>Storage</dt><dd>{{$p.Storage}}</dd><dt>{{$p.LifeLabel}}</dt><dd>{{if $p.LifeMonths}}{{$p.LifeMonths}} months after manufacture{{else}}entered per lot, or none{{end}}</dd></dl></section>
+<h2>Specifications</h2><div class="table-wrap"><table><thead><tr><th>For</th><th>Specification</th><th class="num">Tests</th><th>Released</th><th>Status</th></tr></thead><tbody>{{range .D.Specs}}<tr><td>{{.For}}</td><td><a href="/specs/{{.Spec.ID}}">{{.Spec.Title}}</a></td><td class="num">{{.Lines}}</td><td>{{if .Spec.ReleasedBy}}{{date .Spec.ReleasedAt}} by {{.Spec.ReleasedBy}}{{end}}</td><td>{{template "specstatus" .Spec.Status}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No specification yet. Lots cannot be released without one.</td></tr>{{end}}</tbody></table></div>
+<h2>Latest lots</h2>{{template "lottable" .D.Lots}}
+<h2>History</h2>{{template "history" .D.History}}
+{{end}}

@@ -1,0 +1,4 @@
+{{define "content"}}
+<h1>Add a specification version, {{.D.Product.Code}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{choose .D.F "customer" "Customer, empty for the standard specification" .D.Customers}}{{input .D.F "reference" "Reference as printed, e.g. SP-104" "text" "maxlength=60"}}{{input .D.F "customer_item" "Item number of the customer" "text" "maxlength=60"}}{{choose .D.F "copy_from" "Copy the tests of" .D.Copies}}</div><div class="actions"><button type="submit">Create draft</button><a class="button ghost" href="/products/{{.D.Product.ID}}">Cancel</a></div></form>
+{{end}}

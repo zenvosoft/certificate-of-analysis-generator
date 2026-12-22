@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>{{if .D.Cert.ID}}Edit draft{{else}}Prepare a certificate{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+{{if not .D.Cert.ID}}<div class="form-grid">{{choose .D.F "lot" "Lot" .D.Lots "required"}}{{choose .D.F "customer" "Customer" .D.Customers "required"}}</div>
+<p class="hint">Not sure which lot fits the customer? <a href="/find">Find a lot</a>. The specification of the customer is used if there is one, otherwise the standard specification.</p>{{end}}
+<div class="form-grid">{{input .D.F "order_no" "Customer order" "text" "maxlength=60"}}{{input .D.F "delivery_no" "Delivery note" "text" "maxlength=60"}}{{input .D.F "customer_item" "Customer item number" "text" "maxlength=60"}}{{input .D.F "quantity" "Quantity delivered" "number" "min=0" "step=any"}}{{input .D.F "ship_date" "Shipping date" "date" "required"}}</div>
+{{textarea .D.F "note" "Remark printed on the certificate" "maxlength=500"}}
+<div class="actions"><button type="submit">Save draft</button>{{if .D.Cert.ID}}<a class="button ghost" href="/certificates/{{.D.Cert.ID}}">Cancel</a>{{end}}</div></form>
+{{end}}

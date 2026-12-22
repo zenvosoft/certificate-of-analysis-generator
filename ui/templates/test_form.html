@@ -1,0 +1,4 @@
+{{define "content"}}
+<h1>{{if .D.ID}}Edit a test{{else}}Add a test{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{input .D.F "code" "Code used in imports" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name as printed" "text" "required" "maxlength=100"}}{{input .D.F "method" "Method as printed" "text" "maxlength=80"}}{{input .D.F "unit" "Unit" "text" "maxlength=20"}}{{choose .D.F "kind" "Kind" .D.Options "required"}}</div>{{if .D.ID}}{{checkbox .D.F "active" "Active"}}{{end}}<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/tests">Cancel</a></div></form>
+{{end}}

@@ -1,0 +1,5 @@
+{{define "content"}}
+<h1>{{if .D.ID}}Edit product{{else}}Add a product{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=40"}}{{input .D.F "name" "Name as printed" "text" "required" "maxlength=100"}}{{input .D.F "identity" "Identity, e.g. CAS number or grade" "text" "maxlength=100"}}{{input .D.F "unit" "Quantity unit" "text" "required" "maxlength=15"}}{{input .D.F "life_months" "Shelf life in months, 0 for none" "number" "min=0" "max=240"}}{{choose .D.F "life_word" "Printed as" .D.Options "required"}}</div>{{input .D.F "storage" "Storage conditions as printed" "text" "maxlength=150"}}
+{{if .D.ID}}{{checkbox .D.F "active" "Active"}}{{end}}<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/products{{if .D.ID}}/{{.D.ID}}{{end}}">Cancel</a></div></form>
+{{end}}

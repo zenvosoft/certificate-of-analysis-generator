@@ -1,0 +1,7 @@
+{{define "content"}}{{$c := .D.Customer}}
+<div class="page-head"><h1>{{$c.Label}}{{if not $c.Active}} {{badge "muted" "Inactive"}}{{end}}</h1>{{if can $ "supervisor"}}<a class="button ghost" href="/customers/{{$c.ID}}/edit">Edit</a>{{end}}</div>
+<section class="card"><dl class="facts"><dt>Address</dt><dd>{{$c.Address}}</dd><dt>Life left at shipping</dt><dd>{{if $c.MinLife}}at least {{$c.MinLife}} days{{else}}no demand{{end}}</dd><dt>Notes</dt><dd>{{$c.Notes}}</dd></dl></section>
+<h2>Own specifications</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Specification</th><th>Status</th></tr></thead><tbody>{{range .D.Specs}}<tr><td>{{.Product.Label}}</td><td><a href="/specs/{{.Spec.ID}}">{{.Spec.Title}}</a></td><td>{{template "specstatus" .Spec.Status}}</td></tr>{{else}}<tr><td colspan="3" class="empty">None. The standard specification applies. Add one on the page of the product.</td></tr>{{end}}</tbody></table></div>
+<h2>Latest certificates</h2>{{template "certtable" .D.Certs}}
+<h2>History</h2>{{template "history" .D.History}}
+{{end}}

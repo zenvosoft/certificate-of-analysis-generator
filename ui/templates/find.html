@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>Find a lot for a customer</h1>
+<form method="get" class="card">{{formerror .D.F}}<div class="form-grid">{{choose .D.F "product" "Product" .D.Products "required"}}{{choose .D.F "customer" "Customer" .D.Customers "required"}}{{input .D.F "ship" "Shipping date" "date" "required"}}</div><button type="submit">Check released lots</button></form>
+{{if .D.Asked}}<p>Compared with <a href="/specs/{{.D.Spec.ID}}">{{if .D.Spec.CustomerID}}the customer specification{{else}}the standard specification{{end}}, {{.D.Spec.Title}}</a>. Lots that fit come first, those with the earliest end of life on top.</p>
+<div class="table-wrap"><table><thead><tr><th>Lot</th><th>End of life</th><th class="num">Days left at shipping</th><th>Fits</th><th></th></tr></thead>
+<tbody>{{range .D.Fits}}<tr><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a></td><td>{{date .Lot.Expires}}</td><td class="num">{{if .Lot.Expires.IsZero}}no limit{{else}}{{.DaysLeft}}{{end}}</td><td>{{if .Problems}}{{badge "bad" "No"}}{{range .Problems}}<br>{{.}}{{end}}{{else}}{{badge "good" "Yes"}}{{end}}</td><td>{{if and (not .Problems) (can $ "operator")}}<a href="/certificates/new?lot={{.Lot.ID}}&amp;customer={{$.D.Customer}}">Prepare certificate</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">There is no released lot of this product.</td></tr>{{end}}</tbody></table></div>{{end}}
+{{end}}

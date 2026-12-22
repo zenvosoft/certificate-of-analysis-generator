@@ -1,0 +1,17 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1>{{if can $ "operator"}}<div class="actions"><a class="button" href="/certificates/new">Prepare a certificate</a><a class="button ghost" href="/lots/new">Register a lot</a></div>{{end}}</div>
+{{if .D.Setup}}<p class="notice warn">Start here: enter your organisation under {{if can $ "supervisor"}}<a href="/settings">Settings</a>{{else}}Settings{{end}}, then add tests, a product with its specification, and customers.</p>{{end}}
+<div id="board" data-refresh="30">
+<div class="stats">
+<div class="stat{{if .D.Review}} bad{{end}}"><strong>{{len .D.Review}}</strong><span>Valid certificates to review</span></div>
+<div class="stat{{if .D.Drafts}} warn{{end}}"><strong>{{len .D.Drafts}}</strong><span>Drafts to issue</span></div>
+<div class="stat{{if .D.Ready}} warn{{end}}"><strong>{{len .D.Ready}}</strong><span>Lots to decide</span></div>
+<div class="stat"><strong>{{len .D.Waiting}}</strong><span>Lots waiting for results</span></div>
+<div class="stat"><strong>{{.D.Issued}}</strong><span>Valid certificates of the last 30 days</span></div>
+</div>
+{{if .D.Review}}<h2>Data changed after issue</h2>{{range .D.Review}}<p class="notice bad"><a href="/certificates/{{.Cert.ID}}">{{.Cert.Number}}</a> for {{.Customer.Name}}, lot {{.Lot.Number}}: {{.Cert.Review}}</p>{{end}}{{end}}
+<h2>Drafts</h2>{{template "certtable" .D.Drafts}}
+<h2>Lots to decide</h2>{{template "lottable" .D.Ready}}
+<h2>Lots waiting for results</h2>{{template "lottable" .D.Waiting}}
+</div>
+{{end}}

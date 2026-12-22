@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Results of lot {{.D.Lot.Number}}</h1><p>{{.D.Product.Label}}</p>
+{{if ne .D.Lot.Status "testing"}}<p class="notice warn">The lot is {{.D.Lot.Status}}. An approver must reopen it before results are accepted.</p>{{end}}
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}{{input .D.F "tested_at" "Tested at" "datetime-local" "required"}}
+<p class="hint">Leave a field empty if the test is not done. Separate several determinations with spaces, for example <code>98.4 98.6</code>. Below the detection limit, write <code>&lt;0.05</code>.</p>
+{{range .D.Rows}}<div class="entry"><label for="{{.Field}}"><strong>{{.Test.Name}}</strong><br><span class="hint">{{.Test.Code}}{{if .Test.Method}}, {{.Test.Method}}{{end}}</span></label><span>{{if .Standard.Line.ID}}{{.Standard.Line.Limits}} {{.Test.Unit}}{{else}}<span class="hint">customer only {{.Test.Unit}}</span>{{end}}{{if .Valid}}<br><span class="hint">{{.Valid}} already recorded</span>{{end}}</span>
+{{if eq .Test.Kind "check"}}<select id="{{.Field}}" name="{{.Field}}"><option value="">Not tested</option><option value="pass"{{if eq .Value "pass"}} selected{{end}}>Conforms</option><option value="fail"{{if eq .Value "fail"}} selected{{end}}>Does not conform</option></select>{{else}}<input id="{{.Field}}" name="{{.Field}}" value="{{.Value}}" type="text" inputmode="decimal" autocomplete="off" maxlength="200">{{end}}</div>{{end}}
+<div class="actions"><button type="submit">Save results</button><a class="button ghost" href="/lots/{{.D.Lot.ID}}">Cancel</a></div></form>
+{{end}}

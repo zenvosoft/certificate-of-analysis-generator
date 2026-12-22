@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>Settings</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<h2>Printed on certificates</h2>
+<div class="form-grid">{{input .D.F "organisation" "Organisation" "text" "required" "maxlength=100"}}{{input .D.F "laboratory" "Laboratory" "text" "maxlength=100"}}{{input .D.F "prefix" "Number prefix" "text" "required" "maxlength=10"}}{{choose .D.F "paper" "Paper" .D.Papers "required"}}{{input .D.F "verify_url" "Address of the check page, as printed" "text" "maxlength=100"}}</div>
+{{textarea .D.F "address" "Address" "maxlength=300"}}{{textarea .D.F "statement" "Statement below the results" "maxlength=1000"}}{{input .D.F "footer" "Footer of each page" "text" "maxlength=300"}}
+<h2>Rules</h2>{{choose .D.F "rounding" "Rounding of a value exactly between two steps" .D.Rules "required"}}{{checkbox .D.F "second_person" "Nobody releases a lot or issues a certificate with results of their own"}}
+<p class="hint">A new prefix applies to new numbers. Revisions keep the number of the first certificate. Changed rounding applies to open lots and drafts at once.</p><button type="submit">Save</button></form>
+{{end}}

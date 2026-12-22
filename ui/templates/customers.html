@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Customers</h1>{{if can $ "supervisor"}}<a class="button" href="/customers/new">Add a customer</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code or name" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th class="num">Life left at shipping</th></tr></thead><tbody>{{range .D.Rows}}<tr><td><a href="/customers/{{.ID}}">{{.Code}}</a></td><td>{{.Name}}{{if not .Active}} {{badge "muted" "Inactive"}}{{end}}</td><td class="num">{{if .MinLife}}{{.MinLife}} days{{else}}no demand{{end}}</td></tr>
+{{else}}<tr><td colspan="3" class="empty">No customers.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,34 @@
+{{define "certstatus"}}{{if eq .Status "issued"}}{{if .Review}}{{badge "warn" "Valid, to review"}}{{else}}{{badge "good" "Valid"}}{{end}}{{else if eq .Status "draft"}}{{badge "info" "Draft"}}{{else if eq .Status "replaced"}}{{badge "muted" "Replaced"}}{{else}}{{badge "bad" "Withdrawn"}}{{end}}{{end}}
+
+{{define "lotstatus"}}{{if eq .Status "released"}}{{badge "good" "Released"}}{{else if eq .Status "rejected"}}{{badge "bad" "Rejected"}}{{else}}{{badge "info" "In testing"}}{{end}}{{end}}
+
+{{define "specstatus"}}{{if eq . "released"}}{{badge "good" "In force"}}{{else if eq . "draft"}}{{badge "info" "Draft"}}{{else}}{{badge "muted" "No longer in force"}}{{end}}{{end}}
+
+{{define "tally"}}{{if .Failed}}{{badge "bad" (printf "%d fail" .Failed)}} {{end}}{{if .Missing}}{{badge "warn" (printf "%d missing" .Missing)}} {{end}}{{.OK}} of {{.Total}} conform{{end}}
+
+{{define "certtable"}}<div class="table-wrap"><table><thead><tr><th>Certificate</th><th>Product</th><th>Lot</th><th>Customer</th><th>Order</th><th>Issued</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/certificates/{{.Cert.ID}}">{{.Cert.Number}}</a>{{if eq .Cert.Status "draft"}}{{if .Cert.Seq}} (draft){{end}}{{end}}</td><td>{{.Product.Label}}</td><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a></td><td>{{.Customer.Name}}</td><td>{{.Cert.OrderNo}}</td><td>{{datetime .Cert.IssuedAt}}</td><td>{{template "certstatus" .Cert}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No certificates.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "lottable"}}<div class="table-wrap"><table><thead><tr><th>Lot</th><th>Product</th><th>Made</th><th>End of life</th><th>Standard specification</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a></td><td>{{.Product.Label}}</td><td>{{date .Lot.Made}}</td><td>{{date .Lot.Expires}}{{if .Expired}} {{badge "bad" "Passed"}}{{end}}</td><td>{{if .NoSpec}}<span class="hint">none in force</span>{{else}}{{template "tally" .Tally}}{{end}}</td><td>{{template "lotstatus" .Lot}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No lots.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "history"}}<div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "sheet"}}{{$d := .Doc}}{{$c := .Cert}}<article class="sheet">
+<header><div><strong>{{if $d.Organisation}}{{$d.Organisation}}{{else}}(organisation not set){{end}}</strong><div class="address">{{$d.Address}}</div></div><strong>{{$c.Number}}</strong></header>
+{{if .Standing}}<p class="stamp">{{.Standing}}</p>{{end}}
+<h2>Certificate of analysis</h2>
+<div class="pair"><dl><dt>Product</dt><dd>{{$d.Product}}</dd><dt>Product code</dt><dd>{{$d.ProductCode}}</dd>{{if $d.Identity}}<dt>Identity</dt><dd>{{$d.Identity}}</dd>{{end}}<dt>Lot</dt><dd>{{$d.Lot}}</dd><dt>Manufactured</dt><dd>{{date $d.Made}}</dd>{{if not $d.Expires.IsZero}}<dt>{{$d.LifeLabel}}</dt><dd>{{date $d.Expires}}</dd>{{end}}{{if $d.Storage}}<dt>Storage</dt><dd>{{$d.Storage}}</dd>{{end}}</dl>
+<dl><dt>Customer</dt><dd>{{$d.Customer}}</dd>{{if $d.CustomerAddr}}<dt>Address</dt><dd class="address">{{$d.CustomerAddr}}</dd>{{end}}{{if $d.OrderNo}}<dt>Order</dt><dd>{{$d.OrderNo}}</dd>{{end}}{{if $d.DeliveryNo}}<dt>Delivery</dt><dd>{{$d.DeliveryNo}}</dd>{{end}}{{if $d.CustomerItem}}<dt>Customer item</dt><dd>{{$d.CustomerItem}}</dd>{{end}}{{if $d.Quantity}}<dt>Quantity</dt><dd>{{$d.Quantity}}</dd>{{end}}<dt>Specification</dt><dd>{{$d.Spec}}</dd></dl></div>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Method</th><th>Unit</th><th>Limits</th><th>Result</th><th>Assessment</th></tr></thead>
+<tbody>{{range $d.Lines}}<tr{{if eq .Verdict "Does not conform"}} class="fails"{{end}}><td>{{.Test}}</td><td>{{.Method}}</td><td>{{.Unit}}</td><td class="limits">{{.Limits}}</td><td><strong>{{.Result}}</strong> {{.Mark}}</td><td>{{.Verdict}}</td></tr>{{else}}<tr><td colspan="6" class="empty">No tests.</td></tr>{{end}}</tbody></table></div>
+{{range $d.Notes}}<p>{{.}}</p>{{end}}
+<p>{{$d.Statement}}</p>
+{{if $d.Laboratory}}<p>Laboratory: {{$d.Laboratory}}</p>{{end}}
+{{if $c.IssuedBy}}<p><strong>Released by {{$d.ApprovedBy}} on {{datetime $c.IssuedAt}}</strong><br>Released electronically, valid without a handwritten signature.<br>Verification code <strong>{{$c.Code}}</strong>{{if $d.VerifyURL}} at {{$d.VerifyURL}}{{end}}</p>{{else}}<p><strong>Not issued</strong></p>{{end}}
+{{if $d.Footer}}<footer>{{$d.Footer}}</footer>{{end}}
+</article>{{end}}

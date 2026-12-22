@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Certificates</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/certificates/new">Prepare a certificate</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Number, lot, order, customer" aria-label="Search">
+<select name="status" aria-label="Status"><option value="">Any status</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.Status}} selected{{end}}>{{.Label}}</option>{{end}}</select><button type="submit">Filter</button></form>
+{{template "certtable" .D.Rows}}{{pager .D.Pager}}
+{{end}}

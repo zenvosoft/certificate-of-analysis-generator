@@ -1,0 +1,4 @@
+{{define "content"}}
+<h1>{{if .D.ID}}Edit customer{{else}}Add a customer{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name as printed" "text" "required" "maxlength=100"}}{{input .D.F "min_life" "Days of life left at shipping" "number" "min=0" "max=3650"}}</div>{{textarea .D.F "address" "Address as printed" "maxlength=300"}}{{textarea .D.F "notes" "Internal notes, e.g. where to send certificates" "maxlength=500"}}{{if .D.ID}}{{checkbox .D.F "active" "Active"}}{{end}}<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/customers{{if .D.ID}}/{{.D.ID}}{{end}}">Cancel</a></div></form>
+{{end}}

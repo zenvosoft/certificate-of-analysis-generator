@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>{{if .D.ID}}Edit a limit{{else}}Add a test{{end}}, {{.D.Spec.Product.Code}} {{.D.Spec.Spec.Title}}</h1>
+{{if ne .D.Spec.Spec.Status "draft"}}<p class="notice warn">This version is no longer a draft, so changes will be refused.</p>{{end}}
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{choose .D.F "test" "Test" .D.Tests "required"}}{{input .D.F "position" "Position on the certificate" "number" "min=0" "max=9999"}}{{input .D.F "min" "Minimum" "text" "inputmode=decimal" "maxlength=22"}}{{input .D.F "max" "Maximum" "text" "inputmode=decimal" "maxlength=22"}}{{input .D.F "decimals" "Decimals of the reported result" "number" "min=0" "max=6"}}{{input .D.F "periodic_days" "Periodic test: valid for days, 0 for every lot" "number" "min=0" "max=1100"}}</div>
+{{input .D.F "requirement" "For pass or fail: what is accepted" "text" "maxlength=150"}}{{checkbox .D.F "printed" "Print on the certificate"}}
+<p class="hint">A number without minimum and maximum is reported for information. A periodic test may use the latest result of another lot, tested no more than the given days before or after the day the lot was made. The certificate names that lot.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/specs/{{.D.Spec.Spec.ID}}">Cancel</a></div></form>
+{{end}}

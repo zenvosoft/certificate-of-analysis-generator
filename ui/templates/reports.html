@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Reports</h1>
+<form method="get" class="filters">{{input .D.F "from" "From" "date" "required"}}{{input .D.F "to" "To (included)" "date" "required"}}<button type="submit">Show</button></form>
+{{if .D.F.OK}}{{$r := .D.R}}<div class="stats">
+<div class="stat"><strong>{{$r.Issued}}</strong><span>Certificates issued</span></div><div class="stat"><strong>{{$r.Revised}}</strong><span>of them revisions</span></div><div class="stat"><strong>{{$r.Deviations}}</strong><span>with a deviation</span></div><div class="stat"><strong>{{$r.Withdrawn}}</strong><span>Withdrawn</span></div>
+<div class="stat"><strong>{{$r.LotsReleased}} of {{$r.LotsDecided}}</strong><span>Decided lots released</span></div><div class="stat"><strong>{{if $r.LotsReleased}}{{dur $r.Turnaround}}{{else}}none{{end}}</strong><span>Mean time to release</span></div><div class="stat"><strong>{{if $r.Results}}{{pct $r.FailRate}}{{else}}none{{end}}</strong><span>Results out of limits</span></div></div>
+<p class="hint">Time to release = release − registration of the lot. Results out of limits = single valid results outside the standard limits in force today ({{$r.Failing}}) ÷ results with such a limit ({{$r.Results}}) × 100.</p>
+<div class="grid two"><section class="card"><h2>Certificates by customer</h2>{{bars .D.Customers}}</section><section class="card"><h2>Results out of limits by test</h2>{{bars .D.Tests}}</section></div>{{end}}
+{{end}}

@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Tests and methods</h1>{{if can $ "supervisor"}}<a class="button" href="/tests/new">Add a test</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Method</th><th>Unit</th><th>Kind</th><th></th></tr></thead><tbody>{{range .D.Rows}}<tr><td>{{.Code}}</td><td>{{.Name}}{{if not .Active}} {{badge "muted" "Inactive"}}{{end}}</td><td>{{.Method}}</td><td>{{.Unit}}</td><td>{{if eq .Kind "check"}}Pass or fail{{else}}Number{{end}}</td><td>{{if can $ "supervisor"}}<a href="/tests/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No tests.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

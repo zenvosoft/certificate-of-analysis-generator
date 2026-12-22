@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>{{if .D.Lot.ID}}Edit lot{{else}}Register a lot{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{if not .D.Lot.ID}}{{choose .D.F "product" "Product" .D.Products "required"}}{{end}}{{input .D.F "number" "Lot number" "text" "required" "maxlength=40"}}{{input .D.F "made" "Manufacturing date" "date" "required"}}{{input .D.F "expires" "Expiry or retest date" "date"}}{{input .D.F "quantity" "Quantity made" "number" "min=0" "step=any"}}</div>
+<p class="hint">Without a date, the shelf life of the product is added to the manufacturing date. With a quantity, the certificates of the lot together cannot exceed it.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{if .D.Lot.ID}}/lots/{{.D.Lot.ID}}{{else}}/lots{{end}}">Cancel</a></div></form>
+{{end}}

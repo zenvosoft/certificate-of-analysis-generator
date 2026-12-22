@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Lots</h1>{{if can $ "operator"}}<div class="actions"><a class="button" href="/lots/new">Register a lot</a><a class="button ghost" href="/import">Import results</a></div>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Lot or product" aria-label="Search"><select name="status" aria-label="Status"><option value="">Any status</option><option value="testing"{{if eq .D.Status "testing"}} selected{{end}}>In testing</option><option value="released"{{if eq .D.Status "released"}} selected{{end}}>Released</option><option value="rejected"{{if eq .D.Status "rejected"}} selected{{end}}>Rejected</option></select><button type="submit">Filter</button></form>
+{{template "lottable" .D.Rows}}{{pager .D.Pager}}
+{{end}}

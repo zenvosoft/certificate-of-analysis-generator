@@ -1,0 +1,11 @@
+{{define "content"}}
+<section class="card narrow"><h1>Check a certificate</h1>
+<form method="get" action="/verify"><div class="field"><label for="code">Verification code on the certificate</label><input id="code" name="code" value="{{.D.Code}}" placeholder="ABCD-EFGH-IJKL" required maxlength="20" autocomplete="off"></div><button type="submit">Check</button></form>
+{{if .D.Code}}<hr>{{with .D.V}}{{if .Found}}{{$c := .Cert}}
+{{if eq $c.Status "issued"}}{{if $c.Review}}<p class="notice warn">Genuine and valid. The issuer is reviewing the data of this lot at the moment. Ask the issuer before you use it.</p>{{else}}<p class="notice"><strong>Genuine and valid.</strong></p>{{end}}
+{{else if eq $c.Status "replaced"}}<p class="notice warn">Genuine, but <strong>no longer valid</strong>: replaced on {{date $c.EndedAt}}{{if .Current}} by {{.Current}}{{end}}. Ask for the present revision.</p>
+{{else}}<p class="notice bad">Genuine, but <strong>withdrawn</strong> on {{date $c.EndedAt}}. Do not use it. Ask the issuer.</p>{{end}}
+<dl class="facts"><dt>Certificate</dt><dd>{{$c.Number}}</dd><dt>Issuer</dt><dd>{{$c.Doc.Organisation}}</dd><dt>Product</dt><dd>{{$c.Doc.Product}}</dd><dt>Lot</dt><dd>{{$c.Doc.Lot}}</dd><dt>Issued</dt><dd>{{date $c.IssuedAt}}</dd></dl>
+<p class="hint">Compare these data with your copy. If anything differs, your copy was changed.</p>
+{{else}}<p class="notice bad"><strong>Unknown code.</strong> Check the spelling. If it is right, this certificate was not issued here.</p>{{end}}{{end}}{{end}}</section>
+{{end}}

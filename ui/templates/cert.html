@@ -1,0 +1,30 @@
+{{define "content"}}{{$c := .D.Cert}}
+<div class="page-head no-print"><h1>{{$c.Number}} {{template "certstatus" $c}}</h1><div class="actions">
+{{if not .D.NoPDF}}<a class="button" href="/certificates/{{$c.ID}}/pdf">PDF</a>{{end}}<button class="ghost" type="button" data-print>Print</button>
+{{if and (eq $c.Status "draft") (can $ "operator")}}<a class="button ghost" href="/certificates/{{$c.ID}}/edit">Edit</a>{{end}}</div></div>
+<div class="no-print">
+{{if .D.NoPDF}}<p class="notice warn">The PDF fonts do not have these characters: {{.D.NoPDF}}. Print this page from the browser instead.</p>{{end}}
+{{if $c.Review}}<div class="notice bad"><strong>Data changed after issue.</strong> {{$c.Review}}<p>Decide: make a revision, withdraw it, or confirm that the certificate is still right.</p></div>{{end}}
+{{if $c.EndReason}}<p class="notice bad">{{$c.StatusText}} by {{$c.EndedBy}} on {{datetime $c.EndedAt}}: {{$c.EndReason}}</p>{{end}}
+{{if .D.Open}}<p class="notice"><a href="/certificates/{{.D.Open}}">A revision is being prepared.</a> This certificate stays valid until then.</p>{{end}}
+{{if eq $c.Status "draft"}}
+{{if .D.Problems}}<div class="notice bad"><strong>{{if .D.Issuable}}Covered by the deviation:{{else}}Cannot be issued yet:{{end}}</strong><ul>{{range .D.Problems}}<li>{{.Text}}{{if .Waivable}} The customer can accept this.{{end}}</li>{{end}}</ul></div>{{else}}<p class="notice">Every test conforms to the specification {{.D.Doc.Spec}}.</p>{{end}}
+{{if can $ "supervisor"}}<div class="grid two">
+<form method="post" action="/certificates/{{$c.ID}}/issue" class="card">{{csrf $}}<h2>Issue</h2><p class="hint">Gives it {{if $c.Seq}}the number {{$c.Number}} and replaces the revision before{{else}}the next number{{end}}. The content cannot change afterwards.</p><button class="big" type="submit"{{if not .D.Issuable}} disabled{{end}}>Issue certificate</button></form>
+<details class="card"{{if $c.Deviation}} open{{end}}><summary>Deviation accepted by the customer</summary><form method="post" action="/certificates/{{$c.ID}}/deviation">{{csrf $}}
+<div class="field"><label for="dr">Reference of the written acceptance</label><input id="dr" name="reference" value="{{$c.DeviationRef}}" maxlength="60"></div>
+<div class="field"><label for="dt">What was accepted</label><input id="dt" name="deviation" value="{{$c.Deviation}}" maxlength="300"></div><p class="hint">It is printed on the certificate. Empty both fields to remove it.</p><button type="submit">Save deviation</button></form></details></div>
+{{else}}<p class="hint">A quality approver issues it.</p>{{end}}{{end}}
+</div>
+{{template "sheet" .D}}
+<div class="no-print">
+{{if and (eq $c.Status "draft") (can $ "operator")}}<form method="post" action="/certificates/{{$c.ID}}/delete" data-confirm="Discard this draft?">{{csrf $}}<button class="ghost" type="submit">Discard draft</button></form>{{end}}
+{{if eq $c.Status "issued"}}<div class="grid two">
+{{if and (can $ "operator") (not .D.Open)}}<form method="post" action="/certificates/{{$c.ID}}/revise" class="card">{{csrf $}}<h2>Make a revision</h2><div class="field"><label for="rr">Reason, printed on the new certificate</label><input id="rr" name="reason" required maxlength="300"></div><button type="submit">Prepare revision</button></form>{{end}}
+{{if can $ "supervisor"}}{{if $c.Review}}<form method="post" action="/certificates/{{$c.ID}}/confirm" class="card">{{csrf $}}<h2>Still right</h2><div class="field"><label for="cr">Why nothing on the certificate changes</label><input id="cr" name="reason" required maxlength="500"></div><button type="submit">Confirm</button></form>{{end}}
+<form method="post" action="/certificates/{{$c.ID}}/withdraw" class="card" data-confirm="Withdraw this certificate?">{{csrf $}}<h2>Withdraw</h2><div class="field"><label for="wr">Reason</label><input id="wr" name="reason" required maxlength="500"></div><button class="danger" type="submit">Withdraw</button></form>{{end}}</div>{{end}}
+{{if gt (len .D.Family) 1}}<h2>Revisions</h2><ul>{{range .D.Family}}<li><a href="/certificates/{{.ID}}">{{.Number}}</a> {{template "certstatus" .}} {{.Reason}}</li>{{end}}</ul>{{end}}
+<p class="hint">Lot <a href="/lots/{{.D.Lot.ID}}">{{.D.Lot.Number}}</a>, customer <a href="/customers/{{.D.Customer.ID}}">{{.D.Customer.Name}}</a>, prepared by {{$c.PreparedBy}}{{if $c.DeviationBy}}, deviation entered by {{$c.DeviationBy}}{{end}}.</p>
+<h2>History</h2>{{template "history" .D.History}}
+</div>
+{{end}}

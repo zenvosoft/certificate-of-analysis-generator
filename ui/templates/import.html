@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Import results</h1>
+<form method="post" action="/import" enctype="multipart/form-data" class="card">{{csrf $}}{{formerror .D}}
+<div class="field"><label for="file">CSV file from the laboratory system or instrument</label><input id="file" type="file" name="file" accept=".csv,.txt,text/csv"></div>
+{{textarea .D "text" "Or paste the lines" "spellcheck=false"}}
+<button type="submit">Import</button></form>
+<section class="card"><h2>Format</h2><pre>product,lot,test,result,tested
+CA-50,L2401,ASSAY,99.2,2026-03-31 14:30
+CA-50,L2401,LEAD,&lt;0.5,2026-03-31 15:10
+CA-50,L2401,LOOK,pass,2026-03-31</pre><p class="hint">Comma or semicolon. Columns in any order, <code>tested</code> is optional. Numbers use a decimal point. If one row is wrong, nothing is imported.</p></section>
+{{end}}
